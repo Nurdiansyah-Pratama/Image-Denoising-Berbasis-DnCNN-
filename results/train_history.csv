@@ -1,0 +1,2 @@
+epoch,train_mse_loss,val_psnr_db,val_ssim,lr,epoch_time_sec
+1,0.030038,20.3309,0.4087,0.002000,126.02

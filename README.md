@@ -84,6 +84,29 @@ Saat masuk ke aplikasi, pengguna dapat langsung memilih salah satu dari **4 prof
 
 ---
 
-## Deployment ke Streamlit Community Cloud (Minggu 15–16)
-1. *Push* seluruh kode (termasuk file bobot terbaik `weights/dncnn_*.pth` yang hanya ~2,2 MB dan folder `samples/`) ke repositori GitHub publik.
-2. Buka [share.streamlit.io](https://share.streamlit.io), pilih repositori & branch, atur *Main file path* ke `app.py`, lalu klik **Deploy**.
+## Deployment ke Vercel (Stateless FastAPI + ONNX Runtime — Paling Stabil di Vercel)
+Branch `main` kini sudah menyertakan versi **Vercel Native** tanpa masalah *session WebSocket*:
+- **Frontend:** `public/index.html` (dilayani langsung dari Vercel CDN)
+- **Backend API:** `api/index.py` (FastAPI + **ONNX Runtime CPU** menggunakan 4 bobot ringan di `weights_onnx/*.onnx`, total bundle ~140 MB — lolos limit standar Python Vercel tanpa butuh PyTorch CUDA!)
+- **Konfigurasi:** `pyproject.toml`, `requirements.txt`, & `vercel.json`
+
+### Langkah Deploy ke Vercel (1 Menit)
+1. Buka [vercel.com/new](https://vercel.com/new) dan pilih repository GitHub `Nurdiansyah-Pratama/Image-Denoising-Berbasis-DnCNN-` (branch `main`).
+2. Biarkan Framework Preset terdeteksi otomatis (**FastAPI** / **Other**) dan klik **Deploy**.
+3. Untuk mencoba versi Vercel secara lokal:
+```bash
+uvicorn api.index:app --reload --port 8000
+```
+
+---
+
+## Deployment ke Streamlit Community Cloud / Docker
+- Untuk menjalankan versi **Streamlit + PyTorch** secara lokal:
+```bash
+pip install -r requirements-streamlit.txt
+streamlit run app.py
+```
+- Untuk menjalankan via **Docker Hub**:
+```bash
+docker run -d -p 8501:8501 nurdiansyah456/image-denoising-dncnn:latest
+```

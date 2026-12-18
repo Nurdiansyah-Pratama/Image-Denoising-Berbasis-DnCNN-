@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{weights/**,data/**,notebooks/**,Pitch_Deck_*,Laporan_*,Dockerfile,docker-compose.yml,app.py}"
+    }
+  }
+}

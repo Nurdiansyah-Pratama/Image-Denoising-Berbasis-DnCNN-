@@ -20,9 +20,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Instal PyTorch CPU-only terlebih dahulu agar ukuran image jauh lebih ringan & cepat di-push
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 
-# Instal sisa dependensi aplikasi
-COPY requirements.txt .
-RUN grep -viE '^torch([<>=!~].*)?$' requirements.txt > /tmp/req_notorch.txt \
+# Instal sisa dependensi aplikasi Streamlit + PyTorch
+COPY requirements-streamlit.txt .
+RUN grep -viE '^torch([<>=!~].*)?$' requirements-streamlit.txt > /tmp/req_notorch.txt \
     && pip install --no-cache-dir -r /tmp/req_notorch.txt \
     && rm -f /tmp/req_notorch.txt
 

@@ -154,8 +154,25 @@ def infer_dncnn(
     noisy_img: np.ndarray,
     device: torch.device | str = "cpu",
 ) -> np.ndarray:
-    """Menjalankan inferensi DnCNN pada satu citra numpy [0, 1] (H, W, C)."""
-    x = numpy_to_tensor(noisy_img).to(device)
+    """Menjalankan inferensi DnCNN (otomatis mendukung model 1-channel grayscale maupun 3-channel RGB)."""
+    arr = np.asarray(noisy_img, dtype=np.float32)
+    first_conv = next((m for m in model.modules() if isinstance(m, torch.nn.Conv2d)), None)
+    in_ch = int(first_conv.in_channels) if first_conv is not None else 3
+
+    if in_ch == 1:
+        if arr.ndim == 3:
+            gray = (0.299 * arr[..., 0] + 0.587 * arr[..., 1] + 0.114 * arr[..., 2]).astype(np.float32)
+        else:
+            gray = arr
+        x = torch.from_numpy(gray)[None, None, :, :].contiguous().to(device)
+        with torch.no_grad():
+            out = model(x)
+        out_gray = np.clip(out.detach().cpu().squeeze().numpy(), 0.0, 1.0).astype(np.float32)
+        if arr.ndim == 3:
+            return np.repeat(out_gray[..., None], 3, axis=2)
+        return out_gray
+
+    x = numpy_to_tensor(arr).to(device)
     with torch.no_grad():
         out = model(x)
     return tensor_to_numpy(out)

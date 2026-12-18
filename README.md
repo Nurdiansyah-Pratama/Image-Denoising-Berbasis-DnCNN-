@@ -14,14 +14,16 @@
 ├── app.py                              # Aplikasi Web Demo Streamlit (DnCNN vs Gaussian Filter)
 ├── requirements.txt                    # Dependensi Python (Lokal & Streamlit Community Cloud)
 ├── src/
-│   ├── model.py                        # Arsitektur DnCNN 17-Layer Residual Learning (Zhang et al., 2017)
+│   ├── model.py                        # Arsitektur DnCNN Residual Learning (Zhang et al., 2017)
 │   ├── dataset.py                      # Dataset patch BSD500/BSD68, augmentasi & injeksi AWGN
+│   ├── degradations.py                 # Simulator degradasi 3 domain (Real Camera, Low-Light, Dokumen OCR)
 │   ├── baseline.py                     # Baseline konvensional Gaussian Filter (OpenCV)
 │   ├── metrics.py                      # Metrik PSNR, SSIM (Wang et al., 2004) & Processing Time
 │   └── utils.py                        # Seed, konversi citra, checkpoint & helper inferensi
 ├── scripts/
 │   ├── prepare_data.py                 # Unduh otomatis BSD500 & BSD68 + sampel demo
 │   ├── train.py                        # Training PyTorch DnCNN (CPU/GPU, AMP, checkpoint terbaik)
+│   ├── finetune.py                     # Fine-tuning DnCNN ke 3 domain (Real Camera, Low-Light, Dokumen OCR)
 │   └── evaluate.py                     # Evaluasi komparatif DnCNN vs Gaussian Filter (σ = 15, 25, 50)
 ├── notebooks/
 │   └── Train_DnCNN_Colab_Kaggle.ipynb  # Notebook 1-klik untuk training penuh di GPU Colab/Kaggle
@@ -61,10 +63,24 @@ python scripts/evaluate.py --weights weights/dncnn_initial.pth --test-dir data/B
 ```
 Hasil evaluasi tersimpan otomatis di `results/evaluation_summary.csv`, `results/metrics_comparison.png`, dan `results/visual_comparison_sigma*.png`.
 
-### 5. Jalankan Aplikasi Demo Streamlit
+### 5. Fine-Tuning 3 Domain Spesifik (Opsional / Sudah Tersedia di `weights/`)
+```bash
+python scripts/finetune.py --domain all --steps 60 --batch-size 8 --lr 4e-5
+```
+Untuk fine-tuning menggunakan dataset pasangan nyata (mis. SIDD-Small, LOL, NoisyOffice):
+```bash
+python scripts/finetune.py --domain real_camera --paired-noisy-dir data/SIDD/noisy --paired-clean-dir data/SIDD/clean --steps 500
+```
+
+### 6. Jalankan Aplikasi Demo Streamlit (4 Profil Model)
 ```bash
 streamlit run app.py
 ```
+Saat masuk ke aplikasi, pengguna dapat langsung memilih salah satu dari **4 profil model**:
+1. **Versi Awal — Umum (AWGN Standar)** (`weights/dncnn_color_blind.pth`)
+2. **Fine-Tuned — Real-World Camera / Smartphone** (`weights/dncnn_ft_real_camera.pth`)
+3. **Fine-Tuned — Low-Light / CCTV Malam Hari** (`weights/dncnn_ft_low_light.pth`)
+4. **Fine-Tuned — Restorasi Dokumen Scan / Pra-OCR** (`weights/dncnn_ft_document_ocr.pth`)
 
 ---
 

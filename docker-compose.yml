@@ -1,0 +1,10 @@
+services:
+  dncnn-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nurdiansyah456/image-denoising-dncnn:latest
+    container_name: dncnn-image-denoising
+    ports:
+      - "8501:8501"
+    restart: unless-stopped

@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+data/
+notebooks/
+Pitch_Deck_*.pptx
+Pitch_Deck_*.pdf
+Laporan_*.md
+~$*
+.ipynb_checkpoints
+.DS_Store
+Thumbs.db
